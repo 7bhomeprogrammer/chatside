@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Регистрация</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-md w-96">
+        <h1 class="text-2xl font-bold mb-6 text-center">Регистрация</h1>
+        <form method="POST" action="/register" class="flex flex-col gap-4">
+            <input type="email" name="email" placeholder="Email" class="p-2 border rounded-lg">
+            <input type="password" name="password" placeholder="Пароль" class="p-2 border rounded-lg">
+            <input type="text" name="nickname" placeholder="Никнейм (опционально)" class="p-2 border rounded-lg">
+            <button type="submit" class="bg-green-500 text-white p-2 rounded-lg hover:bg-green-600">Зарегистрироваться</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-gray-500">
+            Уже есть аккаунт? <a href="/login" class="text-blue-500 hover:underline">Войти</a>
+        </p>
+    </div>
+</body>
+</html>

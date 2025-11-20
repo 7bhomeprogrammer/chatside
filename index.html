@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultra Chat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="max-w-4xl mx-auto mt-10">
+<h1 class="text-4xl font-bold text-center mb-6 text-gray-800">Ultra Chat</h1>
+
+<div class="flex gap-4">
+  <!-- Пользователи -->
+  <div class="w-1/4 bg-white p-4 rounded-lg shadow-md h-[600px] overflow-y-auto">
+    <h2 class="font-semibold mb-2 text-gray-700">Пользователи</h2>
+    <ul id="users" class="space-y-2"></ul>
+  </div>
+
+  <!-- Чат -->
+  <div class="w-3/4 flex flex-col bg-white p-4 rounded-lg shadow-md h-[600px]">
+    <ul id="messages" class="flex-1 overflow-y-auto space-y-2 mb-4"></ul>
+    <div class="flex gap-2">
+      <input id="msg" type="text" placeholder="Введите сообщение..." class="flex-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+      <button id="send" class="bg-blue-500 text-white px-4 rounded-lg hover:bg-blue-600">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="flex justify-end mt-4">
+<a href="/logout" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Выйти</a>
+</div>
+</div>
+
+<script>
+const socket = io();
+const msgInput = document.getElementById('msg');
+const sendBtn = document.getElementById('send');
+const messages = document.getElementById('messages');
+const usersList = document.getElementById('users');
+
+// Отправка сообщения
+sendBtn.onclick = () => {
+  const text = msgInput.value.trim();
+  if (text) {
+    socket.emit('public_message', { text });
+    msgInput.value = '';
+  }
+};
+
+// Получение сообщений
+socket.on('public_message', data => {
+  const li = document.createElement('li');
+  li.className = 'p-2 bg-gray-100 rounded-md';
+  li.textContent = `${data.sender_nickname}: ${data.text}`;
+  messages.appendChild(li);
+  messages.scrollTop = messages.scrollHeight;
+});
+
+// Список пользователей
+socket.on('user_list', data => {
+  usersList.innerHTML = '';
+  data.forEach(u => {
+    const li = document.createElement('li');
+    li.textContent = u.nickname;
+    li.className = 'p-1 bg-gray-50 rounded';
+    usersList.appendChild(li);
+  });
+});
+
+// Системные сообщения
+socket.on('system_message', data => {
+  const li = document.createElement('li');
+  li.className = 'p-2 text-sm text-gray-500';
+  li.textContent = data.text;
+  messages.appendChild(li);
+  messages.scrollTop = messages.scrollHeight;
+});
+
+// Подключаемся к чату
+socket.emit('join');
+</script>
+</body>
+</html>
